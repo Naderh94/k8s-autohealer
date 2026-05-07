@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: autohealer
+  namespace: autohealer
+  labels:
+    app: autohealer
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: autohealer
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: autohealer
+    spec:
+      serviceAccountName: autohealer
+      containers:
+        - name: autohealer
+          image: naderh94/k8s-autohealer:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: AUTOHEALER_NAMESPACE
+              value: ""
+            - name: AUTOHEALER_MAX_CONCURRENT
+              value: "5"
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          volumeMounts:
+            - name: debug-output
+              mountPath: /tmp
+      volumes:
+        - name: debug-output
+          emptyDir:
+            sizeLimit: 100Mi
